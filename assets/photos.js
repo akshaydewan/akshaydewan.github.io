@@ -75,7 +75,7 @@
       exif: [
         "Make", "Model", "LensMake", "LensModel", "LensSpecification",
         "ExposureTime", "FNumber", "ISOSpeedRatings", "ISOSpeed",
-        "RecommendedExposureIndex", "StandardOutputSensitivity"
+        "RecommendedExposureIndex", "StandardOutputSensitivity", "ExposureBiasValue"
       ]
     }
   };
@@ -181,9 +181,32 @@
     return typeof tag?.description === "string" ? tag.description.trim() : "";
   }
 
-  function tagNumber(tag) {
+  function tagSignedNumber(tag) {
     const value = Array.isArray(tag?.computed) ? tag.computed[0] : tag?.computed;
-    return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  }
+
+  function tagNumber(tag) {
+    const value = tagSignedNumber(tag);
+    return value !== null && value > 0 ? value : null;
+  }
+
+  function exposureBiasText(bias) {
+    const magnitude = Math.abs(bias);
+    if (magnitude < 0.01) return "0 EV";
+    // Cameras step in thirds or halves of a stop, but may store rounded
+    // values such as 0.3 or 0.33 rather than 1/3.
+    let amount = Number(magnitude.toFixed(2)).toString();
+    for (const steps of [3, 2]) {
+      const count = Math.round(magnitude * steps);
+      if (count && Math.abs(magnitude - count / steps) < 0.04) {
+        const whole = Math.floor(count / steps);
+        const part = count % steps;
+        amount = [whole || "", part ? `${part}/${steps}` : ""].filter(Boolean).join(" ");
+        break;
+      }
+    }
+    return `${bias < 0 ? "\u2212" : "+"}${amount} EV`;
   }
 
   function equipmentName(make, model) {
@@ -203,6 +226,7 @@
     const aperture = tagNumber(tags.FNumber);
     const iso = tagNumber(tags.ISOSpeed) || tagNumber(tags.ISOSpeedRatings) ||
       tagNumber(tags.RecommendedExposureIndex) || tagNumber(tags.StandardOutputSensitivity);
+    const exposureBias = tagSignedNumber(tags.ExposureBiasValue);
     const fields = [];
     if (camera) fields.push({ icon: "camera", label: "Camera", value: camera });
     if (lens) fields.push({ icon: "lens", label: "Lens", value: lens });
@@ -216,6 +240,9 @@
     }
     if (aperture !== null) fields.push({ icon: "aperture", label: "Aperture", value: `f/${Number(aperture.toFixed(2))}` });
     if (iso !== null) fields.push({ icon: "iso", label: "ISO", value: String(Math.round(iso)) });
+    if (exposureBias !== null) {
+      fields.push({ icon: "exposure-bias", label: "Exposure compensation", value: exposureBiasText(exposureBias) });
+    }
     return fields;
   }
 
