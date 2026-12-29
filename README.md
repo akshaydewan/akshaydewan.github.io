@@ -176,7 +176,8 @@ locally, with its license and source information in `assets/vendor/`.
 The project uses **Ruby 3.3.12** through rbenv and **Bundler 2.6.9**. The tracked
 `.ruby-version` selects Ruby automatically inside this repository, and the
 Gemfile checks that version. `Gemfile.lock` pins Bundler and the dependencies.
-Jekyll uses the 4.3 series, which includes the logger fix required by Ruby 3.3.
+Jekyll is on the 4.4 series (`Gemfile` pins `~> 4.4`). To upgrade gems, run
+`bundle _2.6.9_ update` and check the build and preview below.
 
 ### One-time macOS setup
 
@@ -227,3 +228,17 @@ WEBrick is included explicitly because Jekyll needs it for local serving on
 Ruby 3. If compiling Ruby or a native gem fails on macOS, ensure Xcode Command
 Line Tools are installed (`xcode-select --install`) and check that
 `rbenv which ruby` points to the project Ruby.
+
+## Deployment
+
+The site is built and deployed by GitHub Actions
+(`.github/workflows/pages.yml`) on every push to `main`. It runs
+`bundle exec jekyll build` with this repository's own Gemfile, so it is **not**
+limited to the gems in the `github-pages` bundle. The repository's Pages source
+must be set to **GitHub Actions** (Settings → Pages → Build and deployment).
+The custom domain `akshaydewan.me` is configured in the same place; the
+`CNAME` file is kept for reference.
+
+`Gemfile.lock` lists the Linux platforms the CI runner needs. After changing
+gems, regenerate it with `bundle _2.6.9_ update`, and add platforms if CI asks
+for one (`bundle _2.6.9_ lock --add-platform x86_64-linux`).

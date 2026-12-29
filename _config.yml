@@ -23,7 +23,7 @@ title: Bit Rot
 description: >- # this means to ignore newlines until "baseurl:"
   Thoughts, stories and ideas on technology, life and everything else
 baseurl: "" # the subpath of your site, e.g. /blog
-url: "" # the base hostname & protocol for your site, e.g. http://example.com
+url: "https://akshaydewan.me" # the base hostname & protocol for your site, e.g. http://example.com
 twitter_username: akshay_d
 github_username:  akshaydewan
 header_pages:
@@ -34,6 +34,12 @@ header_pages:
 theme: minima
 plugins:
   - jekyll-feed
+
+# minima 2.5 still uses Sass @import and lighten(); silence Dart Sass's
+# deprecation warnings for it.
+sass:
+  quiet_deps: true
+  silence_deprecations: [import, global-builtin, color-functions]
 
 # Exclude from processing.
 # The following items will not be processed, by default.
